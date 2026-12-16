@@ -544,8 +544,8 @@ $('#topLogoSvg').innerHTML=logoSVG(40,false);
 var LOGO_DATA='';var logoPromise=null;
 function ensureLogo(){if(logoPromise)return logoPromise;logoPromise=new Promise(function(res){if(LOGO_DATA){res(LOGO_DATA);return;}
 try{var img=new Image();img.onload=function(){try{var c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);LOGO_DATA=c.toDataURL('image/png');res(LOGO_DATA);}catch(e){res('');}};img.onerror=function(){res('');};img.src='logo.png';}catch(e){res('');}});return logoPromise;}
-function showApp(){$('#loginScreen').classList.add('hidden');$('#app').classList.remove('hidden');$('#voiceFab').classList.remove('hidden');if(!fbAuthed()){setConnStatus(false);}initQuoteView();}
-function showLogin(){$('#app').classList.add('hidden');$('#loginScreen').classList.remove('hidden');$('#voiceFab').classList.add('hidden');if(listening){stopListening(true);}refreshLoginHint();}
+function showApp(){$('#loginScreen').classList.add('hidden');$('#app').classList.remove('hidden');if(!fbAuthed()){setConnStatus(false);}initQuoteView();updateFab();}
+function showLogin(){$('#app').classList.add('hidden');$('#loginScreen').classList.remove('hidden');updateFab();refreshLoginHint();}
 function refreshLoginHint(){var el=$('#loginHint');
 if(Date.now()<=CRED_HINT_UNTIL.getTime()){el.classList.remove('hidden');el.innerHTML='Acceso al panel:<br>Usuario: <b>'+LOCAL_USER+'</b> &nbsp;·&nbsp; Clave: <b>'+LOCAL_PASS+'</b><br><span style="font-size:11px">Al ingresar, el panel se conecta y sincroniza automáticamente entre todos sus dispositivos.</span>';}
 else{el.classList.add('hidden');el.innerHTML='';}}
@@ -579,6 +579,7 @@ function switchView(v){document.querySelectorAll('#sidebar .nav-btn[data-view]')
 Object.keys(views).forEach(function(k){$(views[k]).classList.add('hidden');});
 $(views[v]).classList.remove('hidden');closeSidebar();
 if(v==='proy')renderProjects();if(v==='pape')renderTrash();if(v==='tar')renderRates();if(v==='inv')renderInventory();
+updateFab();
 window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('#sidebar .nav-btn[data-view]').forEach(function(b){b.addEventListener('click',function(){
 if(b.dataset.view==='cot'){resetQuote();}
@@ -808,7 +809,7 @@ askConfirm('¿Está seguro que desea eliminar "'+nm+'" del inventario?',function
 $('#btnAddInv').addEventListener('click',function(){state.inv.push({name:'Nuevo item',qty:1,unit:'und',price:0});persist();renderInventory();});
 
 /* =====================================================================
-   ASISTENTE DE VOZ CONVERSACIONAL (sin texto en pantalla)
+   ASISTENTE DE VOZ CONVERSACIONAL (solo visible en Nueva Cotización)
    ===================================================================== */
 var NUMW={cero:0,uno:1,un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900,mil:1000,millon:1000000,millones:1000000};
 function wordsToDigits(text){
@@ -978,6 +979,12 @@ function stopListening(silent){
   if(nx){say('Micrófono en pausa. Cuando lo actives de nuevo, seguimos con '+nx.label+'.');}
   else{say('Micrófono apagado. Todos los datos están completos.');}
  }
+}
+function updateFab(){
+ var inApp=!$('#app').classList.contains('hidden');
+ var inCot=!$('#view-cot').classList.contains('hidden');
+ if(inApp&&inCot){$('#voiceFab').classList.remove('hidden');}
+ else{$('#voiceFab').classList.add('hidden');if(listening){stopListening(true);}}
 }
 (function(){
  var fab=$('#voiceFab');
