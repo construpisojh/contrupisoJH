@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0f172a">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
+<meta name="apple-mobile-web-app-title" content="Construpisos JH">
 <title>Construpisos JH | Sistema de Cotizaciones</title>
 <style>
 :root{color-scheme:light;--primary-900:#0f172a;--primary-800:#1e293b;--primary-700:#1d4ed8;--primary-600:#2563eb;--primary-500:#3b82f6;--accent:#0ea5e9;--accent-light:#e0f2fe;--danger:#dc2626;--danger-border:#fecaca;--danger-hover:#fef2f2;--ok:#059669;--bg:#f8fafc;--surface:#ffffff;--border:#e2e8f0;--border-strong:#cbd5e1;--text-main:#0f172a;--text-muted:#64748b;--row-hover:#f8fafc;--heading:#0f172a;--heading-accent:#1d4ed8;--hint-text:#1e40af;--pill-text:#1d4ed8;--nav-active-text:#1d4ed8;--input-bg:#ffffff;--summary-bg:#0f172a;--summary-border:transparent;--thumb:#cbd5e1;--track:#f1f5f9;--radius:8px;--radius-lg:12px;--shadow:0 1px 3px 0 rgba(0,0,0,0.1),0 1px 2px -1px rgba(0,0,0,0.1);--shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1);--shadow-xl:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1)}
@@ -152,7 +153,7 @@ tr.row-priced td{background:rgba(5,150,105,.06)}
 .m-total{grid-area:tot;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-muted);padding-top:5px;border-top:1px dashed var(--border);margin-top:2px}
 .m-total strong{color:var(--heading-accent);font-size:12.5px}
 @media (max-width:640px){
-.mrow{grid-template-columns:1fr 1fr;grid-template-areas:"chk del" "desc desc" "qty unit" "price tot";gap:10px;padding:14px}
+.mrow{grid-template-columns:1fr 1fr;grid-template-areas:"chk del" "desc desc" "qty unit" "price tot";gap:8px;padding:12px}
 .m-chk{align-self:center}
 .m-chk::after{content:'Incluir';font-size:12.5px;font-weight:600;color:var(--text-muted)}
 .m-chk input[type="checkbox"]{width:26px;height:26px;min-height:0;padding:0;border-radius:6px;flex-shrink:0}
@@ -179,6 +180,14 @@ footer a{color:var(--accent);text-decoration:none}
 footer a:hover{text-decoration:underline}
 #toast{position:fixed;bottom:24px;right:24px;left:24px;background:var(--primary-800);color:white;padding:14px 20px;border-radius:8px;box-shadow:var(--shadow-lg);font-size:14px;font-weight:500;z-index:999;opacity:0;transform:translateY(12px);transition:all 0.3s;pointer-events:none;max-width:400px;margin:0 auto}
 #toast.show{opacity:1;transform:translateY(0)}
+.voice-fab{position:fixed;right:18px;bottom:96px;z-index:160;width:58px;height:58px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--primary-700),var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 10px 24px rgba(2,20,50,.4);transition:transform .15s}
+.voice-fab:active{transform:scale(.94)}
+.voice-fab svg{width:26px;height:26px}
+.voice-fab.listening{background:linear-gradient(135deg,#dc2626,#f97316);animation:fabpulse 1.2s infinite}
+@keyframes fabpulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}70%{box-shadow:0 0 0 16px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+.voice-live{position:fixed;z-index:160;max-width:270px;min-width:150px;background:var(--primary-900);color:#e2e8f0;font-size:12px;line-height:1.5;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);box-shadow:var(--shadow-lg);pointer-events:none}
+.voice-live .vl-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:6px;animation:pulse 1.2s infinite}
+.voice-flash{border-color:#22c55e!important;box-shadow:0 0 0 3px rgba(34,197,94,.35)!important}
 @media (max-width:1024px){.cot-wrap{grid-template-columns:1fr;grid-template-areas:"form" "summary" "actions"}.summary{position:static}.contact-chips{display:none}.grid3{grid-template-columns:1fr 1fr}}
 @media (max-width:768px){
 #menuBtn{display:flex}
@@ -197,6 +206,7 @@ main{padding:12px}
 .modal-foot .btn{flex:1}
 .btn-extras{width:100%}
 .nav-btn.exit{margin-top:16px;border-top:1px solid var(--border);border-radius:0 0 6px 6px;padding-top:14px}
+.voice-fab{right:14px;bottom:88px}
 }
 @media (max-width:480px){.topbar h1{font-size:14px}.login-card{padding:20px}.btn{font-size:13px;padding:10px 14px}.summary .row{font-size:12px}.summary .total strong{font-size:18px}}
 @media (min-width:1400px){main{padding:32px}.card{padding:32px}}
@@ -261,7 +271,7 @@ main{padding:12px}
 <div class="cot-form">
 <div class="card">
 <h2>Nueva Cotización <span id="editBadge" class="pill hidden">Modo edición</span></h2>
-<p class="muted">Complete los datos del cliente y la superficie para calcular el presupuesto automáticamente.</p>
+<p class="muted">Complete los datos del cliente y la superficie para calcular el presupuesto automáticamente, o use el micrófono flotante para dictar la cotización.</p>
 <h3>Datos del Cliente</h3>
 <div class="grid2">
 <div><label class="f">Nombre Cliente *</label><input id="cName" placeholder="Nombre completo o razón social"></div>
@@ -422,6 +432,10 @@ main{padding:12px}
 </div>
 </div>
 </div>
+<button id="voiceFab" class="voice-fab hidden" aria-label="Asistente de voz" title="Asistente de voz: dicta la cotización">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+</button>
+<div id="voiceLive" class="voice-live hidden"></div>
 <div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -436,12 +450,14 @@ var num=function(v){var n=parseFloat(String(v).replace(/[^\d.-]/g,''));return is
 var esc=function(s){return String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;');};
 var today=function(){return new Date().toISOString().slice(0,10);};
 var isFixed=function(d){return /demolici|cenefa/i.test(d||'');};
+var nrm=function(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');};
+var cap=function(s){return String(s||'').replace(/(^|[\s,])([a-záéíóúñ])/g,function(m,a,b){return a+b.toUpperCase();});};
 var LOCAL_USER='admin';
 var LOCAL_PASS='admin123';
 var CRED_HINT_UNTIL=new Date('2026-10-31T23:59:59');
 var memStore={};
 var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return memStore[k]!==undefined?memStore[k]:d;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){memStore[k]=v;}}};
-function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3200);}
 var FIREBASE_CONFIG={apiKey:"AIzaSyCBBvUHVWJMO4-3XqdR7k9FAu67fcDE6SE",authDomain:"contrupisosjh.firebaseapp.com",projectId:"contrupisosjh",storageBucket:"contrupisosjh.firebasestorage.app",messagingSenderId:"694991039551",appId:"1:694991039551:web:f3fe9982df38fff8fe19c8a"};
 var FIREBASE_ENABLED=!!FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey.indexOf('PEGUE_AQUI')===-1;
 var fb={enabled:false,db:null,auth:null,user:null,synced:false};
@@ -457,7 +473,7 @@ var MSG_TEMPLATE='Buenas noches, junto con saludarle. Le adjunto la cotización 
 var CONDICIONES=['Respecto a los pagos: Los pagos serán 90% al segundo día de trabajo (día del hormigón y estampado del pavimento) y el otro 10% al finalizar el proyecto. Se considera cada ítem del presupuesto para lograr la mayor efectividad a la hora de la ejecución de la obra; de no cancelar el pago del 90% al segundo día de trabajo, la empresa estará en todo su derecho de detener el proyecto. Para la habilitación de pagos en transferencia de altos montos, se le recomienda al cliente transferir el primer día de trabajo $1.000 pesos chilenos (este quedará abonado como pago) y así en 24 horas estará habilitada la cuenta para transferir montos mayores permitidos por los bancos. Se aceptan pagos con efectivo, transferencia, tarjeta de débito y tarjeta de crédito (una sola cuota).','Respecto a la Duración: La duración aproximada del proyecto será de 3 a 5 días hábiles, dependiendo de la complejidad del terreno.','Nota Precio: Los precios corresponden a obra vendida, es decir, todo incluido; nos encargamos de gestionar todas las compras de materiales e insumos, traslados, fletes, retiro de escombros y todo lo necesario para cumplir con lo especificado en este presupuesto. De no requerir factura se respetará el valor neto.','Nota Sanitaria: Tomaremos todas las precauciones sanitarias pertinentes, manteniendo el menor contacto con el interior de la vivienda y cumpliendo siempre el protocolo sanitario.','Nota de Trabajo: La empresa no se hace responsable por tuberías, pisos, electricidad, cables, muros y estructuras que no se le hayan notificado o estén en mal estado en el sitio de la obra, al no presentar planos y detalles de la estructura actual ya existente.','Una vez concluidos los trabajos: CONSTRUPISOSESTAMPADOSJH retirará todo tipo de desechos producto del trabajo realizado, así como también maquinarias, equipos, herramientas y elementos de seguridad; quedando entendido que de ninguna manera se realizarán daños al medio ambiente.','CONSTRUPISOSESTAMPADOSJH se compromete a mantener constante comunicación y propiciar un trato armónico con el cliente, de tal manera que ambos se beneficien del producto.','Diseño y color del estampado: Esta cotización contempla elección del molde, color base, color del desmoldante, tipo de pavimento y color a potestad del cliente. Algunos moldes suelen marcar menos por temas de diseños y formas realizadas por las fábricas; esto no afectará lo estético, ya que los diseños están creados para exponer una estética de texturas variadas y así su pavimento se vea creativamente natural.','Sello acrílico: Queda de parte de CONSTRUPISOSESTAMPADOSJH el día en que efectuará el lavado del piso y el día de su vitrificación. El sello acrílico es un protector que impermeabiliza el pavimento estampado; la durabilidad del brillo es visible hasta que el concreto absorba completamente el sello y cumpla su función.','CONSTRUPISOSESTAMPADOSJH se compromete a que, una vez terminados los trabajos, no existirán desniveles que provoquen aposamientos de agua, excepto los que por la naturaleza del trabajo se produzcan debido a las formas hechas por los moldes.','Si la cotización contempla focos LED: CONSTRUPISOSESTAMPADOSJH contempla la recepción de los trabajos al enchufe más próximo a los mismos, siendo responsabilidad del cliente cualquier otro tipo de interruptor; es responsabilidad de CONSTRUPISOSESTAMPADOSJH demostrar el perfecto funcionamiento de estos. Los focos serán embutidos en tubería PVC sellados con silicona, dejando en la parte inferior un subdrenaje.','Cuidado del pavimento estampado: El cliente debe regar el piso con abundante agua durante 28 días continuos desde el siguiente día de hacer el radier, exceptuando un día antes del vitrificado, de tal manera que el secado interior no se produzca de forma brusca y se puedan presentar fisuras refractarias. Se recomienda mantención para evitar daños por movimientos sísmicos y otros factores ambientales.','Debido a la naturaleza del trabajo: Los clientes en su mayoría son particulares; queda de parte del cliente cancelar sólo el monto neto por no requerir factura.','Grietas superficiales: El radier, por temas de temperatura en épocas de verano y movimientos sísmicos, puede sufrir exposición superficial de grietas; estas, por ser poco profundas, no afectan la resistencia ni durabilidad del radier.','Garantía: CONSTRUPISOSESTAMPADOSJH se compromete a dar garantía a todo pavimento realizado por nuestra empresa, siempre que el motivo sea una fisura profunda que dañe la calidad o resistencia del mismo y pueda ocasionar daños colaterales al cliente. La garantía tendrá validez si las fisuras profundas son ocasionadas de manera natural (no por sismos, objetos de gran peso o daños ocasionados por trabajos externos de terceros). La empresa asignará una fecha de reparación en acuerdo con el cliente.','De concretar parcial o totalmente la cotización: El cliente acepta las condiciones informadas en esta cotización.','Cotización: Este presupuesto es válido por 10 días hábiles; después de transcurridos los 10 días hábiles para confirmar fecha de inicio del proyecto, la cotización estará sujeta a cambios por costos del hormigón de planta y otros materiales que varían con el transcurrir de los días.'];
 var SERVICIOS_AGREGADOS=['Valor de focos LED para pisos: $30.000 c/u.','Demolición: $5.000 por m² (sujeta a cambios por dificultad del pavimento a demoler).','Borde de cenefa: $8.000 por metro lineal.','Tapa de cámara: $80.000 c/u.','Figuras de diseño: $80.000 c/u.','Tubería de desagüe: $200.000 por metro lineal.','Trabajos de gasfitería: valor acordado en terreno previa evaluación.'];
 var MKT_QUE=['El pavimento de hormigón estampado es una técnica decorativa que permite aplicar texturas, relieves, estampados y formas. De este modo, sus aplicaciones favorecen la resistencia y la creación de diseños atractivos.','El cemento, siendo uno de los principales componentes del hormigón, permite desarrollar la capacidad de adherirse a otros materiales. Así, su sencilla aplicación lo convierte en el material perfecto para crear proyectos en jardines, pisos, terrazas, garajes y más.','Dentro del gran abanico de posibilidades constructivas que hay en la actualidad, entra en juego el hormigón y sus diferentes aplicaciones. Entre ellas destaca el pavimento de hormigón estampado, un material resistente, versátil y estéticamente superior.'];
-var MKT_VENTAJAS=[['MÚLTIPLES DISEÑOS','Las posibilidades de aplicar patrones geométricos en un piso estampado, texturas y colores en las terminaciones son casi infinitas, permitiendo formas y patrones personalizados con diseños únicos e irrepetibles.'],['RÁPIDA EJECUCIÓN','La elaboración es más rápida y fácil que el adoquinado tradicional, cerámicas u otros pavimentos de menos resistencia, lo que mejora los tiempos de elaboración del proyecto.'],['EVITA EL CRECIMIENTO DE MALEZA','La resistencia, peso y durabilidad del hormigón estampado lo hacen el complemento ideal de espacios verdes y estéticos, evitando la maleza que crece en las juntas de otros pavimentos.'],['POCO MANTENIMIENTO','Es un material que no necesita cuidados especiales y su larga vida útil lo convierte en una apuesta segura; su desgaste tarda décadas, siendo la obra un proyecto eficiente y próspero.'],['ALTA RESISTENCIA Y DURABILIDAD','Su gran resistencia frente a las condiciones climáticas y golpes lo hace ideal, focalizando el daño en un solo punto y limitando deterioros en comparación con adoquines, baldosas o cerámicas.']];
+var MKT_VENTAJAS=[['MÚLTIPLES DISEÑOS','Las posibilidades de aplicar patrones geométricos en un piso estampado, texturas y colores en las terminaciones son casi infinitas, permitiendo formas y patrones personalizados con diseños únicos e irrepetibles.'],['RÁPIDA EJECUCIÓN','La elaboración es más rápida y fácil que el adoquinado tradicional, cerámicas u otros pavimentos de menos resistencia, lo que mejora los tiempos de elaboración del proyecto.'],['EVITA EL CRECIMIENTO DE MALEZA','La resistencia, peso y durabilidad del hormigón estampado lo hacen el complemento ideal de espacios verdes y estéticos, evitando la maleza que crece en las juntas de otros pavimentos.'],['POCO MANTENIMIENTO','Es un material que no necesita ningún tipo de cuidados especiales. Además, su larga vida útil de este material lo convierte en una apuesta segura. De hecho, su desgaste tarda décadas, siendo la obra un proyecto eficiente y próspero.'],['ALTA RESISTENCIA Y DURABILIDAD','Su gran resistencia frente a las condiciones climáticas y golpes lo hace ideal, focalizando el daño en un solo punto y limitando deterioros en comparación con adoquines, baldosas o cerámicas.']];
 var MKT_PORQUE=['Es evidente que la gama de materiales en el sector de la construcción es enorme. No obstante, este tipo de hormigón es toda una oportunidad económica: su bajo costo hace su instalación más accesible, siendo una opción idónea frente a otros materiales.','La posibilidad de personalizar los patrones y figuras en el hormigón hace que cada diseño sea único, creando espacios duraderos, resistentes y con un alto valor arquitectónico.','Se trata de un material muy apreciado que destaca la belleza natural del lugar en el que se utiliza, dando un aspecto rústico pero sin restricciones de color, con gran ventaja sobre el clásico pavimento de baldosas o adoquines tradicionales.','En conclusión, el pavimento de hormigón estampado es robusto, permite renovar su aspecto cuando se desee con la aplicación del sello acrílico sobre la superficie, es de rápida elaboración y económicamente más accesible que otros trabajos de pavimentación. No dude en contactar a CONSTRUPISOSESTAMPADOSJH: somos expertos en este y otros materiales.'];
 var DEFAULT_RATES=[{min:80,max:99999,type:'m2',price:28500},{min:50,max:79,type:'m2',price:29500},{min:30,max:49,type:'fijo',price:1550000}];
 var DEFAULT_EXTRAS=[{desc:'Demolición de pavimento existente',unit:'m²',price:5000},{desc:'Borde de cenefa',unit:'m lineal',price:8000},{desc:'Focos LED',unit:'und',price:30000},{desc:'Tapa de cámara',unit:'und',price:80000},{desc:'Figuras de diseño',unit:'und',price:80000},{desc:'Tubería de desagüe',unit:'m lineal',price:200000},{desc:'Solerilla',unit:'m lineal',price:0},{desc:'Trabajos de gasfitería',unit:'und',price:0}];
@@ -531,8 +547,8 @@ $('#topLogoSvg').innerHTML=logoSVG(40,false);
 var LOGO_DATA='';var logoPromise=null;
 function ensureLogo(){if(logoPromise)return logoPromise;logoPromise=new Promise(function(res){if(LOGO_DATA){res(LOGO_DATA);return;}
 try{var img=new Image();img.onload=function(){try{var c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);LOGO_DATA=c.toDataURL('image/png');res(LOGO_DATA);}catch(e){res('');}};img.onerror=function(){res('');};img.src='logo.png';}catch(e){res('');}});return logoPromise;}
-function showApp(){$('#loginScreen').classList.add('hidden');$('#app').classList.remove('hidden');if(!fbAuthed()){setConnStatus(false);}initQuoteView();}
-function showLogin(){$('#app').classList.add('hidden');$('#loginScreen').classList.remove('hidden');refreshLoginHint();}
+function showApp(){$('#loginScreen').classList.add('hidden');$('#app').classList.remove('hidden');$('#voiceFab').classList.remove('hidden');if(!fbAuthed()){setConnStatus(false);}initQuoteView();}
+function showLogin(){$('#app').classList.add('hidden');$('#loginScreen').classList.remove('hidden');$('#voiceFab').classList.add('hidden');$('#voiceLive').classList.add('hidden');if(listening){stopListening(true);}refreshLoginHint();}
 function refreshLoginHint(){var el=$('#loginHint');
 if(Date.now()<=CRED_HINT_UNTIL.getTime()){el.classList.remove('hidden');el.innerHTML='Acceso al panel:<br>Usuario: <b>'+LOCAL_USER+'</b> &nbsp;·&nbsp; Clave: <b>'+LOCAL_PASS+'</b><br><span style="font-size:11px">Al ingresar, el panel se conecta y sincroniza automáticamente entre todos sus dispositivos.</span>';}
 else{el.classList.add('hidden');el.innerHTML='';}}
@@ -793,6 +809,151 @@ if(e.target.classList.contains('i-price'))it.price=num(e.target.value);persist()
 $('#invBody').addEventListener('click',function(e){var b=e.target.closest('button[data-invdell]');if(!b)return;var i=+b.dataset.invdell;var nm=state.inv[i]?state.inv[i].name:'este item';
 askConfirm('¿Está seguro que desea eliminar "'+nm+'" del inventario?',function(){state.inv.splice(i,1);persist();renderInventory();toast('Item eliminado del inventario');});});
 $('#btnAddInv').addEventListener('click',function(){state.inv.push({name:'Nuevo item',qty:1,unit:'und',price:0});persist();renderInventory();});
+
+/* =====================================================================
+   ASISTENTE DE VOZ (dictado inteligente del formulario)
+   ===================================================================== */
+var NUMW={cero:0,uno:1,un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900,mil:1000,millon:1000000,millones:1000000};
+function wordsToDigits(text){
+ var tokens=text.split(/(\s+)/);var out=[];var i=0;
+ function isNW(w){return NUMW.hasOwnProperty(w);}
+ while(i<tokens.length){
+  var raw=tokens[i];var w=raw.trim();
+  if(w&&isNW(w)){
+   var j=i,cur=0,tot=0,found=false;
+   while(j<tokens.length){
+    var ww=tokens[j].trim();
+    if(!ww){j++;continue;}
+    if(ww==='y'){j++;continue;}
+    if(!isNW(ww))break;
+    var v=NUMW[ww];
+    if(v===1000){tot=(tot+(cur||1))*1000;cur=0;}
+    else if(v===1000000){tot=(tot+(cur||1))*1000000;cur=0;}
+    else{cur+=v;}
+    found=true;j++;
+   }
+   if(found){out.push(String(tot+cur));i=j;continue;}
+  }
+  out.push(raw);i++;
+ }
+ return out.join('');
+}
+function setField(el,val){if(!el)return;el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));el.classList.add('voice-flash');setTimeout(function(){el.classList.remove('voice-flash');},1400);}
+var EXTRAS_VOICE=[
+ [/(\d+)\s*focos?(?:\s*led)?/,'Focos LED'],
+ [/focos?(?:\s*led)?\s*(?:de|es|es de|cantidad)?\s*(\d+)/,'Focos LED'],
+ [/(?:\d+\s*)?tapas?\s*(?:de\s*)?camara\s*(?:de|es|es de|cantidad)?\s*(\d+)/,'Tapa de cámara'],
+ [/(\d+)\s*tapas?\s*(?:de\s*)?camara/,'Tapa de cámara'],
+ [/(\d+)\s*figuras?\s*(?:de\s*)?diseno/,'Figuras de diseño'],
+ [/figuras?\s*(?:de\s*)?diseno\s*(?:de|es|es de|cantidad)?\s*(\d+)/,'Figuras de diseño'],
+ [/(\d+)\s*tuberias?\s*(?:de\s*)?desague/,'Tubería de desagüe'],
+ [/tuberias?\s*(?:de\s*)?desague\s*(?:de|es|es de|cantidad)?\s*(\d+)/,'Tubería de desagüe'],
+ [/(\d+)\s*solerillas?/,'Solerilla'],
+ [/solerillas?\s*(?:de|es|es de|cantidad)?\s*(\d+)/,'Solerilla'],
+ [/gasfiteria/,'Trabajos de gasfitería']
+];
+function processVoice(rawText){
+ var t=nrm(rawText);
+ t=wordsToDigits(t);
+ t=t.replace(/\s+/g,' ').trim();
+ if(!t){toast('No escuché nada útil. Intenta de nuevo.');return;}
+ var filled=[];
+ var m;
+ if(/\bcon iva\b/.test(t)){$('#chkIva').checked=true;$('#chkIva').dispatchEvent(new Event('change',{bubbles:true}));filled.push('IVA');}
+ else if(/\bsin iva\b/.test(t)){$('#chkIva').checked=false;$('#chkIva').dispatchEvent(new Event('change',{bubbles:true}));filled.push('Sin IVA');}
+ m=t.match(/(?:cliente|se llama|nombre(?: del cliente)?|senor|senalor)\s+([a-z0-9' ]{3,60}?)(?=\s+(?:telefono|fono|celular|whatsapp|correo|email|mail|direccion|ubicacion|queda en|superficie|metros|m2|con iva|sin iva|observ|nota|demolic|cenefa|focos|tapa|figuras|tuberia|solerilla|gasfiteria|,|$))/);
+ if(m&&m[1].trim().length>=3){setField($('#cName'),cap(m[1].trim()));filled.push('Cliente');}
+ m=t.match(/(?:telefono|fono|celular|whatsapp|numero de contacto)\s*(?:es|es el|al)?\s*([\d\s]{7,20})/);
+ if(m){setField($('#cPhone'),m[1].replace(/\s+/g,' ').trim());filled.push('Teléfono');}
+ else{m=t.match(/\b(9[\s\d]{8,11})\b/);if(m){setField($('#cPhone'),m[1].trim());filled.push('Teléfono');}}
+ m=t.match(/(?:correo|email|mail)\s*(?:es|es el)?\s*([a-z0-9._-]+@[a-z0-9.-]+)/);
+ if(m){setField($('#cEmail'),m[1]);filled.push('Email');}
+ m=t.match(/(?:direccion|ubicacion|queda en|ubicado en|en calle)\s*(?:es|es en|en)?\s*([a-z0-9' ,#]{5,80}?)(?=\s+(?:telefono|fono|celular|whatsapp|correo|email|metros|m2|superficie|cliente|observ|nota|con iva|sin iva|demolic|cenefa|focos|tapa|figuras|tuberia|solerilla|gasfiteria|,|$))/);
+ if(m){setField($('#cAddr'),cap(m[1].trim()));filled.push('Dirección');}
+ m=t.match(/(\d+(?:[.,]\d+)?)\s*(?:m2|metros\s*(?:cuadrados)?)/);
+ if(m){setField($('#inArea'),m[1].replace(',','.'));filled.push('Superficie');}
+ else{m=t.match(/(?:superficie|terreno|radier|pavimento)\s*(?:de|es|es de)?\s*(\d+)/);if(m){setField($('#inArea'),m[1]);filled.push('Superficie');}}
+ m=t.match(/(?:observacion|observaciones|nota|notas)\s*(?:dice|es|son)?\s*:?\s*(.+)$/);
+ if(m&&m[1].trim()){setField($('#cObs'),cap(m[1].trim()));filled.push('Observaciones');}
+ m=t.match(/(?:demolicion|demoler)\s*(?:de|el|la)?\s*(\d+)/);
+ if(m){$('#demoChk').checked=true;$('#demoChk').dispatchEvent(new Event('change',{bubbles:true}));setField($('#demoQty'),m[1]);filled.push('Demolición '+m[1]+' m²');}
+ m=t.match(/(?:cenefa|borde de cenefa|bordes de cenefa)\s*(?:de|el|la)?\s*(\d+)/);
+ if(m){$('#cenChk').checked=true;$('#cenChk').dispatchEvent(new Event('change',{bubbles:true}));setField($('#cenQty'),m[1]);filled.push('Cenefa '+m[1]+' m');}
+ var doneDesc={};
+ EXTRAS_VOICE.forEach(function(pair){
+  var desc=pair[1];if(doneDesc[desc])return;
+  var mm=t.match(pair[0]);if(!mm)return;
+  var qty=mm[1]?num(mm[1]):1;if(!qty)qty=1;
+  var entry=null;
+  for(var i=0;i<currentExtras.length;i++){if(currentExtras[i].desc===desc){entry=currentExtras[i];break;}}
+  if(!entry){var tpl=null;for(var j=0;j<state.extrasTpl.length;j++){if(state.extrasTpl[j].desc===desc){tpl=state.extrasTpl[j];break;}}
+   entry={desc:desc,unit:tpl?tpl.unit:'und',price:tpl?tpl.price:0,qty:'',checked:false};currentExtras.push(entry);}
+  entry.qty=qty;entry.checked=true;doneDesc[desc]=1;filled.push(desc+' ×'+qty);
+ });
+ recalc();
+ if(filled.length){toast('Dictado aplicado: '+filled.join(', '));}
+ else{toast('No entendí datos claros. Ejemplo: "Cliente Juan Pérez, teléfono 9 8474 8293, 80 metros cuadrados, 4 focos led, con IVA".');}
+}
+var rec=null,listening=false,finalText='';
+function voiceSupported(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
+function placeLive(){var fab=$('#voiceFab'),live=$('#voiceLive');var r=fab.getBoundingClientRect();
+var w=Math.min(270,window.innerWidth-24);
+var left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2));
+var top=r.top-84;if(top<8){top=r.bottom+12;}
+live.style.left=left+'px';live.style.top=top+'px';live.style.width=w+'px';}
+function toggleVoice(){
+ if(!voiceSupported()){toast('Tu navegador no soporta dictado por voz. Usa Chrome (Android/PC) o Safari en iPhone.');return;}
+ if(listening){stopListening(false);}else{startListening();}
+}
+function startListening(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ try{rec=new SR();}catch(e){toast('No se pudo iniciar el micrófono.');return;}
+ rec.lang='es-CL';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+ finalText='';
+ rec.onresult=function(ev){var interim='';
+  for(var i=ev.resultIndex;i<ev.results.length;i++){var r=ev.results[i];
+   if(r.isFinal){finalText+=r[0].transcript+' ';}else{interim+=r[0].transcript;}}
+  $('#voiceLive').innerHTML='<span class="vl-dot"></span>'+esc((finalText+interim).trim()||'Escuchando...');};
+ rec.onerror=function(ev){var code=ev&&ev.error;
+  if(code==='not-allowed'||code==='service-not-allowed'){toast('Permiso de micrófono denegado. Actívalo en los ajustes del navegador.');stopListening(true);}
+  else if(code==='no-speech'){/* silencio: sigue escuchando */}
+  else if(code!=='aborted'){toast('Error de voz: '+code);}};
+ rec.onend=function(){if(listening){try{rec.start();}catch(e){}}};
+ listening=true;
+ $('#voiceFab').classList.add('listening');
+ var live=$('#voiceLive');live.classList.remove('hidden');live.innerHTML='<span class="vl-dot"></span>Escuchando...';placeLive();
+ try{rec.start();}catch(e){}
+ toast('Micrófono ENCENDIDO. Dicta los datos y toca de nuevo para aplicar.');
+}
+function stopListening(silent){
+ listening=false;
+ if(rec){try{rec.stop();}catch(e){}rec=null;}
+ $('#voiceFab').classList.remove('listening');
+ $('#voiceLive').classList.add('hidden');
+ if(!silent){var text=finalText.trim();if(text){processVoice(text);}else{toast('No escuché nada. Intenta de nuevo.');}}
+}
+(function(){
+ var fab=$('#voiceFab'),live=$('#voiceLive');
+ var drag={active:false,moved:false,sx:0,sy:0,ox:0,oy:0};
+ fab.addEventListener('pointerdown',function(e){drag.active=true;drag.moved=false;drag.sx=e.clientX;drag.sy=e.clientY;
+  var r=fab.getBoundingClientRect();drag.ox=e.clientX-r.left;drag.oy=e.clientY-r.top;
+  try{fab.setPointerCapture(e.pointerId);}catch(err){}});
+ fab.addEventListener('pointermove',function(e){if(!drag.active)return;
+  if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>8){drag.moved=true;}
+  if(drag.moved){
+   var x=e.clientX-drag.ox,y=e.clientY-drag.oy;
+   x=Math.max(8,Math.min(window.innerWidth-66,x));
+   y=Math.max(70,Math.min(window.innerHeight-70,y));
+   fab.style.left=x+'px';fab.style.top=y+'px';fab.style.right='auto';fab.style.bottom='auto';
+   if(!live.classList.contains('hidden'))placeLive();
+  }});
+ fab.addEventListener('pointerup',function(e){drag.active=false;
+  if(drag.moved){LS.set('jh_fab_pos',{l:fab.style.left,t:fab.style.top});}
+  else{toggleVoice();}});
+ fab.addEventListener('pointercancel',function(){drag.active=false;});
+ var saved=LS.get('jh_fab_pos',null);
+ if(saved&&saved.l){fab.style.left=saved.l;fab.style.top=saved.t;fab.style.right='auto';fab.style.bottom='auto';}
+})();
 renderRateHint();
 initAuth();
 })();
