@@ -840,31 +840,54 @@ var VOICE_SLOTS=[
 {key:'nombre',label:'el nombre del cliente',q:'¿Cuál es el nombre del cliente?'},
 {key:'telefono',label:'el teléfono del cliente',q:'¿Cuál es el teléfono del cliente?'},
 {key:'direccion',label:'la dirección del proyecto',q:'¿En qué dirección es el proyecto?'},
-{key:'superficie',label:'la superficie en metros cuadrados',q:'¿Cuántos metros cuadrados tiene el proyecto?'}
+{key:'superficie',label:'la superficie en metros cuadrados',q:'¿Cuántos metros cuadrados tiene el proyecto?'},
+{key:'observaciones',label:'las observaciones',q:'¿Tiene alguna observación para la cotización? Si no, diga "ninguna".'}
 ];
 var voiceSession={filled:{},prompted:null,done:false};
 function resetVoiceSession(){voiceSession={filled:{},prompted:null,done:false};}
 function slotByKey(k){for(var i=0;i<VOICE_SLOTS.length;i++){if(VOICE_SLOTS[i].key===k)return VOICE_SLOTS[i];}return null;}
 function nextMissingSlot(){for(var i=0;i<VOICE_SLOTS.length;i++){if(!voiceSession.filled[VOICE_SLOTS[i].key])return VOICE_SLOTS[i];}return null;}
 var rec=null,listening=false,ttsBlocking=false;
-function say(msg){toast(msg);
- if(typeof window.speechSynthesis==='undefined')return;
+var cachedVoice=null;
+function pickVoice(){
+ if(cachedVoice)return cachedVoice;
  try{
-  var u=new SpeechSynthesisUtterance(msg);u.lang='es-CL';u.rate=1.02;
-  var after=function(){if(ttsBlocking){ttsBlocking=false;if(listening&&rec){try{rec.start();}catch(e){}}}};
+  var vs=window.speechSynthesis.getVoices();
+  if(!vs||!vs.length)return null;
+  var prefs=['es-cl','es-us','es-mx','es-ar','es-es','es'];
+  for(var p=0;p<prefs.length;p++){
+   for(var i=0;i<vs.length;i++){
+    var l=(vs[i].lang||'').toLowerCase().replace('_','-');
+    if(l===prefs[p]||l.indexOf(prefs[p]+'-')===0){cachedVoice=vs[i];return cachedVoice;}
+   }
+  }
+  for(i=0;i<vs.length;i++){if((vs[i].lang||'').toLowerCase().indexOf('es')===0){cachedVoice=vs[i];return cachedVoice;}}
+ }catch(e){}
+ return null;
+}
+function startRec(){if(!listening||!rec||ttsBlocking)return;try{rec.start();}catch(e){}}
+function say(msg){toast(msg);
+ if(typeof window.speechSynthesis==='undefined'){if(listening){setTimeout(startRec,80);}return;}
+ try{
+  var u=new SpeechSynthesisUtterance(msg);
+  u.lang='es-CL';u.rate=1.18;u.pitch=1.0;
+  var v=pickVoice();if(v){u.voice=v;u.lang=v.lang;}
+  var after=function(){if(ttsBlocking){ttsBlocking=false;setTimeout(startRec,160);}};
   u.onend=after;u.onerror=after;
   if(listening&&rec){ttsBlocking=true;try{rec.stop();}catch(e){}}
-  window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
- }catch(e){}
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+ }catch(e){if(listening){setTimeout(startRec,80);}}
 }
 function fillSlot(key,val){
  if(key==='nombre')setField($('#cName'),val);
  if(key==='telefono')setField($('#cPhone'),val);
  if(key==='direccion')setField($('#cAddr'),val);
  if(key==='superficie')setField($('#inArea'),val);
+ if(key==='observaciones')setField($('#cObs'),val);
  voiceSession.filled[key]=true;
 }
-var STOPWORDS={y:1,e:1,el:1,la:1,los:1,las:1,un:1,una:1,unos:1,unas:1,de:1,del:1,al:1,a:1,en:1,es:1,son:1,esta:1,este:1,esto:1,por:1,para:1,que:1,con:1,sin:1,mas:1,menos:1,eh:1,bueno:1,entonces:1,luego:1,despues:1,pon:1,ponle:1,agrega:1,agregar:1,anota:1,anotar:1,coloca:1,quiero:1,necesito:1,datos:1,dato:1,proyecto:1,cotizacion:1,cliente:1,metros:1,metro:1,cuadrados:1,lineales:1,lineal:1};
+var STOPWORDS={y:1,e:1,el:1,la:1,los:1,las:1,un:1,una:1,unos:1,unas:1,de:1,del:1,al:1,a:1,en:1,es:1,son:1,esta:1,este:1,esto:1,por:1,para:1,que:1,con:1,sin:1,mas:1,menos:1,eh:1,bueno:1,entonces:1,luego:1,despues:1,pon:1,ponle:1,agrega:1,agregar:1,anota:1,anotar:1,coloca:1,quiero:1,necesito:1,datos:1,dato:1,proyecto:1,cotizacion:1,cliente:1,metros:1,metro:1,cuadrados:1,lineales:1,lineal:1,ninguna:1,ninguno:1,no:1,nada:1};
 function residualText(t,spans){
  var out='';var last=0;
  spans.sort(function(a,b){return a[0]-b[0];});
@@ -876,6 +899,7 @@ function residualText(t,spans){
 function parseChunk(raw){
  var t=nrm(raw);t=wordsToDigits(t).replace(/\s+/g,' ').trim();
  if(!t)return;
+ if(/asistente de voz|encendido|continuamos donde|cual es el nombre|cual es el telefono|en que direccion|cuantos metros|quieres agregar alguna observacion|datos completos|revisa el resumen|microfono en pausa|microfono apagado|no escuche bien|no entendi|puedes repetirlo|nombre anotado|telefono anotado|direccion anotada|observacion anotada|sin observaciones|iva activado|iva desactivado/.test(t))return;
  var spans=[];var confirms=[];var asks=[];
  function take(re,handler){var mm=re.exec(t);if(mm){spans.push([mm.index,mm.index+mm[0].length]);handler(mm);return true;}return false;}
  take(/(?:cliente|se llama|nombre(?: del cliente)?|senor|senalor|don)\s*:?\s*([a-z0-9' ]{3,60}?)(?=\s+(?:telefono|fono|celular|whatsapp|correo|email|mail|direccion|ubicacion|queda|superficie|metros|m2|con iva|sin iva|observ|nota|demolic|cenefa|focos|tapa|figuras|tuberia|solerilla|gasfiteria|,|$))/,function(mm){var v=cap(mm[1].trim());if(v.length>=3){fillSlot('nombre',v);confirms.push('Nombre: '+v);}else{asks.push('el nombre');}});
@@ -884,10 +908,12 @@ function parseChunk(raw){
  take(/(?:direccion|ubicacion|queda en|ubicado en|en calle)\s*(?:es|es en|en)?\s*:?\s*([a-z0-9' ,#]{5,80}?)(?=\s+(?:telefono|fono|celular|whatsapp|correo|email|metros|m2|superficie|cliente|observ|nota|con iva|sin iva|demolic|cenefa|focos|tapa|figuras|tuberia|solerilla|gasfiteria|,|$))/,function(mm){fillSlot('direccion',cap(mm[1].trim()));confirms.push('Dirección anotada');});
  take(/(\d+(?:[.,]\d+)?)\s*(?:m2|metros\s*(?:cuadrados)?)/,function(mm){var v=parseFloat(mm[1].replace(',','.'));if(v>=30){fillSlot('superficie',String(v));confirms.push(v+' m² anotados');}else{asks.push('la superficie');}});
  if(!voiceSession.filled.superficie){take(/(?:superficie|terreno|radier|pavimento)\s*(?:de|es|es de)?\s*(\d+)/,function(mm){var v=parseFloat(mm[1]);if(v>=30){fillSlot('superficie',String(v));confirms.push(v+' m² anotados');}else{asks.push('la superficie');}});}
+ take(/(?:observacion|observaciones|nota|notas)\s*(?:dice|es|son|seria|serian)?\s*:?\s*(.+?)(?=\s+(?:telefono|fono|celular|whatsapp|correo|email|direccion|metros|m2|con iva|sin iva|demolic|cenefa|focos|tapa|figuras|tuberia|solerilla|gasfiteria|$))/,function(mm){var v=mm[1].trim();
+  if(!v||/^(ninguna|ninguno|no|nada|sin observaciones)$/.test(v)){voiceSession.filled.observaciones=true;confirms.push('Sin observaciones');}
+  else{fillSlot('observaciones',cap(v));confirms.push('Observación anotada');}});
  var iv=t.indexOf('con iva');
  if(iv>=0){$('#chkIva').checked=true;$('#chkIva').dispatchEvent(new Event('change',{bubbles:true}));spans.push([iv,iv+7]);confirms.push('IVA activado');}
  else{iv=t.indexOf('sin iva');if(iv>=0){$('#chkIva').checked=false;$('#chkIva').dispatchEvent(new Event('change',{bubbles:true}));spans.push([iv,iv+7]);confirms.push('IVA desactivado');}}
- take(/(?:observacion|observaciones|nota|notas)\s*(?:dice|es|son)?\s*:?\s*(.+)$/,function(mm){setField($('#cObs'),cap(mm[1].trim()));confirms.push('Observación anotada');});
  take(/(?:demolicion|demoler)\s*(?:de|el|la)?\s*(\d+)/,function(mm){$('#demoChk').checked=true;$('#demoChk').dispatchEvent(new Event('change',{bubbles:true}));setField($('#demoQty'),mm[1]);confirms.push('Demolición '+mm[1]+' m²');});
  take(/(?:cenefa|borde de cenefa|bordes de cenefa)\s*(?:de|el|la)?\s*(\d+)/,function(mm){$('#cenChk').checked=true;$('#cenChk').dispatchEvent(new Event('change',{bubbles:true}));setField($('#cenQty'),mm[1]);confirms.push('Cenefa '+mm[1]+' m');});
  var EXTRAV=[[/(\d+)\s*focos?(?:\s*led)?/,'Focos LED'],[/focos?(?:\s*led)?\s*(?:de|es|es de|cantidad)?\s*(\d+)/,'Focos LED'],[/(\d+)\s*tapas?\s*(?:de\s*)?camara/,'Tapa de cámara'],[/tapas?\s*(?:de\s*)?camara\s*(?:de|es|es de|cantidad)?\s*(\d+)/,'Tapa de cámara'],[/(\d+)\s*figuras?\s*(?:de\s*)?diseno/,'Figuras de diseño'],[/(\d+)\s*tuberias?\s*(?:de\s*)?desague/,'Tubería de desagüe'],[/tuberias?\s*(?:de\s*)?desague\s*(?:de|es|es de)?\s*(\d+)/,'Tubería de desagüe'],[/(\d+)\s*solerillas?/,'Solerilla'],[/solerillas?\s*(?:de|es|es de)?\s*(\d+)/,'Solerilla'],[/gasfiteria/,'Trabajos de gasfitería']];
@@ -907,10 +933,13 @@ function parseChunk(raw){
   else if(pk==='superficie'){var vv=resid.match(/(\d+)/);if(vv&&parseFloat(vv[1])>=30){fillSlot('superficie',vv[1]);confirms.push(vv[1]+' m² anotados');resid='';}else{asks.push('la superficie');resid='';}}
   else if(pk==='nombre'){if(resid.length>=3){fillSlot('nombre',cap(resid));confirms.push('Nombre: '+cap(resid));resid='';}}
   else if(pk==='direccion'){if(resid.length>=4){fillSlot('direccion',cap(resid));confirms.push('Dirección anotada');resid='';}}
+  else if(pk==='observaciones'){
+   if(/^(ninguna|ninguno|no|nada|sin observaciones)$/.test(resid.trim())){voiceSession.filled.observaciones=true;confirms.push('Sin observaciones');resid='';}
+   else if(resid.length>=3){fillSlot('observaciones',cap(resid));confirms.push('Observación anotada');resid='';}
+  }
  }
  var parts=[];
- var okConf=confirms.filter(function(c){return c;});
- if(okConf.length)parts.push(okConf.join('. ')+'.');
+ if(confirms.length)parts.push(confirms.join('. ')+'.');
  if(resid)parts.push('No entendí «'+resid+'». ¿Puedes repetirlo?');
  if(asks.length)parts.push('No escuché bien '+asks.join(' y ')+'. ¿Puedes repetirlo?');
  var nx=nextMissingSlot();
@@ -939,7 +968,6 @@ function startListening(){
  var greet=hasProgress?'Continuamos donde quedamos. ':'Asistente de voz encendido. ';
  var pslot=voiceSession.prompted?slotByKey(voiceSession.prompted).q:'Datos completos, dicta cualquier ajuste.';
  say(greet+pslot);
- try{rec.start();}catch(e){}
 }
 function stopListening(silent){
  listening=false;ttsBlocking=false;
@@ -948,7 +976,7 @@ function stopListening(silent){
  if(!silent){
   var nx=nextMissingSlot();
   if(nx){say('Micrófono en pausa. Cuando lo actives de nuevo, seguimos con '+nx.label+'.');}
-  else{say('Micrófono apagado. Todos los datos básicos están completos.');}
+  else{say('Micrófono apagado. Todos los datos están completos.');}
  }
 }
 (function(){
